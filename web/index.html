@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <link rel="icon" href="data:,">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111317">
 <title>仁王3 绘卷模拟器</title>
 <style>
   :root {
@@ -23,8 +24,12 @@
     --blue-dim: rgba(106, 169, 233, 0.14);
     --purple: #b88ce8;
     --radius: 10px;
+    color-scheme: dark;
+    accent-color: var(--gold);
   }
   * { box-sizing: border-box; }
+  html.modal-open { overflow: hidden; }
+  body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
   body {
     margin: 0;
     background: var(--bg);
@@ -88,7 +93,7 @@
     flex-shrink: 0;
     user-select: none;
   }
-  .help-tip:hover, .help-tip:focus {
+  .help-tip:focus {
     border-color: var(--gold);
     color: var(--gold);
     outline: none;
@@ -170,7 +175,6 @@
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
   }
-  button:not(.primary):hover:not(:disabled) { border-color: var(--gold); background: #262c37; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   button.primary {
     background: linear-gradient(135deg, #b88b3d, #d9b066);
@@ -178,7 +182,6 @@
     border: none;
     font-weight: 700;
   }
-  button.primary:hover:not(:disabled) { filter: brightness(1.08); }
   button.small { padding: 4px 10px; font-size: 12px; }
   button.active { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); }
 
@@ -268,7 +271,6 @@
     padding: 8px 10px;
     min-height: 54px;
   }
-  .cand-cell:hover { border-color: var(--gold); }
   .cand-cell.star { border-color: rgba(217,176,102,0.6); background: rgba(217,176,102,0.07); }
   .cand-cell.empty {
     color: var(--muted);
@@ -276,7 +278,6 @@
     border-style: dashed;
     background: rgba(255,255,255,0.02);
   }
-  .cand-cell.empty:hover { border-color: var(--border); }
 
   .skip-row {
     margin-top: 10px;
@@ -290,7 +291,6 @@
     padding: 9px 12px;
     flex-wrap: wrap;
   }
-  .skip-row:hover { border-color: var(--gold); }
 
   .kv-strip {
     display: flex; flex-wrap: wrap; gap: 6px 14px;
@@ -317,7 +317,7 @@
   }
   th { color: var(--muted); font-weight: 600; background: var(--panel-2); position: sticky; top: 0; }
   tr.star-row td:first-child { color: var(--gold); font-weight: 700; }
-  .table-wrap { max-height: 360px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .table-wrap { max-height: 360px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
 
   .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
   .chip {
@@ -347,7 +347,6 @@
   .notice.ok { background: var(--green-dim); border: 1px solid rgba(79,179,132,0.4); color: #b7ebd1; }
 
   details summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 3px 0; }
-  details summary:hover { color: var(--gold); }
   code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; }
   .mono { font-family: ui-monospace, Consolas, monospace; }
   .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -369,17 +368,24 @@
     border-radius: 12px;
     width: min(860px, 100%);
     max-height: 86vh;
+    max-height: 86dvh;
     overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 16px 20px;
     box-shadow: 0 18px 48px rgba(0,0,0,0.6);
   }
   .modal-head {
+    position: sticky;
+    top: 0;
+    z-index: 4;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    background: var(--panel);
     border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
-    margin-bottom: 12px;
+    padding: 4px 0 10px;
+    margin: -4px 0 12px;
   }
   .modal-head h2 { margin: 0; font-size: 16px; color: var(--gold); }
   #inferModal { color: var(--text); width: min(920px, 96vw); }
@@ -397,7 +403,7 @@
   .infer-head, .infer-label { color: var(--muted); font-size: 12px; }
   .infer-label { display: none; }
   .infer-actions { margin: 12px 0; align-items: end; }
-  #inferResults { max-height: 220px; overflow: auto; }
+  #inferResults { max-height: 220px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .infer-result { justify-content: space-between; padding: 6px; border-bottom: 1px solid var(--border); }
   #inferRun { min-width: 100px; }
   .infer-same input:focus-visible, #ruleMode:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -416,11 +422,10 @@
   .name-picker { position: relative; display: block; min-width: 0; }
   .name-picker input { width: 100%; min-width: 0; padding-right: 28px; }
   .name-picker::after { content: ""; position: absolute; top: 40%; right: 12px; border: 4px solid transparent; border-top: 6px solid var(--muted); pointer-events: none; }
-  .name-picker:hover::after { border-top-color: var(--gold); }
-  #inferNames { position: fixed; z-index: 1; overflow: auto; overscroll-behavior: contain; background: var(--panel-2); color: var(--text); font-size: 13px; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 8px 24px #0008; }
+  #inferNames { position: fixed; z-index: 5; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; background: var(--panel-2); color: var(--text); font-size: 13px; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 8px 24px #0008; }
   #inferNames [role=option] { padding: 7px 10px; cursor: pointer; overflow-wrap: anywhere; }
   #inferNames [aria-selected=true] { color: var(--gold); }
-  #inferNames .active, #inferNames [role=option]:hover { background: var(--gold-dim); }
+  #inferNames .active { background: var(--gold-dim); }
 
   .infer-line[data-index=""] .slot-num { color: var(--gold); background: var(--gold-dim); }
   .infer-line.is-grace .slot-num { color: var(--purple); background: rgba(184,140,232,0.14); }
@@ -441,6 +446,19 @@
   }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 
+  /* Avoid sticky :hover states after a tap in iOS Safari. */
+  @media (hover: hover) and (pointer: fine) {
+    .help-tip:hover { border-color: var(--gold); color: var(--gold); }
+    button:not(.primary):hover:not(:disabled) { border-color: var(--gold); background: #262c37; }
+    button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .cand-cell:hover { border-color: var(--gold); }
+    .cand-cell.empty:hover { border-color: var(--border); }
+    .skip-row:hover { border-color: var(--gold); }
+    details summary:hover { color: var(--gold); }
+    .name-picker:hover::after { border-top-color: var(--gold); }
+    #inferNames [role=option]:hover { background: var(--gold-dim); }
+  }
+
   /* iOS Safari zooms the page when a focused form control is smaller than 16px.
      Keep the desktop density, but use native-readable controls on touch screens. */
   @media (pointer: coarse), (hover: none) {
@@ -450,14 +468,53 @@
       min-height: 42px;
       touch-action: manipulation;
     }
-    button, [role="option"] { touch-action: manipulation; }
     select { padding-top: 6px; padding-bottom: 6px; }
+    button, .chip, .crumb, details summary, .target-pill .rm, [role="option"] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(217, 176, 102, 0.18);
+    }
+    button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+    button.small { min-height: 36px; padding: 7px 12px; font-size: 13px; }
+    .tab-btn { min-height: 42px; }
+    .chip { min-height: 36px; padding: 7px 12px; font-size: 13px; }
+    .crumb { min-height: 34px; padding: 6px 12px; font-size: 13px; display: inline-flex; align-items: center; }
+    details summary { min-height: 36px; display: flex; align-items: center; font-size: 13px; }
+    .help-tip { width: 26px; height: 26px; font-size: 13px; }
+    .infer-same, label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 36px; }
+    input[type=checkbox], input[type=radio] { width: 18px !important; height: 18px !important; }
+    #helpBubble { font-size: 14px; line-height: 1.5; }
+    .target-pill { min-height: 36px; padding: 4px 8px 4px 12px; font-size: 13px; }
+    .target-pill .rm { min-width: 32px; min-height: 32px; padding: 0 6px; font-size: 18px; line-height: 1; }
+    table { font-size: 13px; }
+    th, td { padding: 8px 10px; }
+    .table-wrap table { min-width: 620px; }
     #inferNames { font-size: 16px; max-width: calc(100vw - 16px); }
     #inferNames [role="option"] {
       min-height: 44px;
       padding: 10px 12px;
       display: flex;
       align-items: center;
+    }
+  }
+
+  /* Keep content clear of the notch and home indicator in iPhone landscape. */
+  @supports (padding: max(0px)) {
+    header {
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-right: max(20px, env(safe-area-inset-right));
+    }
+    main {
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-right: max(20px, env(safe-area-inset-right));
+      padding-bottom: max(36px, env(safe-area-inset-bottom));
+    }
+    .modal-backdrop {
+      padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+               max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    }
+    #inferModal {
+      width: min(920px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+      max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
     }
   }
 </style>
@@ -482,7 +539,7 @@
   <section class="card">
     <div class="form-grid" id="seedConfig">
       <label>绘卷种子
-        <input id="cfgSeed" value="42" placeholder="输入绘卷种子">
+        <input id="cfgSeed" value="42" placeholder="输入绘卷种子" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       </label>
       <label>类型
         <select id="cfgItem">
@@ -553,7 +610,7 @@
           <button id="scanLocal" class="small primary hidden" onclick="scanLocalSaves()">扫描本机存档</button>
           <label class="small" style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel-2);color:var(--text);cursor:pointer">
             选择文件
-            <input id="saveFileInput" type="file" accept=".bin,.BIN" style="display:none" onchange="loadSaveFromFile(this)">
+            <input id="saveFileInput" type="file" accept=".bin,application/octet-stream" style="display:none" onchange="loadSaveFromFile(this)">
           </label>
         </div>
       </div>
@@ -564,7 +621,7 @@
       </div>
       <div id="saveStatus"></div>
       <div id="saveFilterRow" class="row-actions hidden" style="margin:6px 0">
-        <input id="saveScrollFilter" placeholder="筛选词条 / 种子 / 类型" oninput="renderSaveScrollTable()" style="width:220px">
+        <input id="saveScrollFilter" placeholder="筛选词条 / 种子 / 类型" oninput="renderSaveScrollTable()" style="width:220px" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <span id="saveScrollCount" style="font-size:12px;color:var(--muted)"></span>
       </div>
       <div id="saveScrollTableWrap" class="table-wrap hidden" style="max-height:240px">
@@ -647,7 +704,7 @@
 
       <h3>搜索添加</h3>
       <div class="row-actions">
-        <input id="effectSearch" placeholder="搜索词条名" style="flex:1;min-width:200px" oninput="renderEffectDropdown()">
+        <input id="effectSearch" placeholder="搜索词条名" style="flex:1;min-width:200px" oninput="renderEffectDropdown()" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <select id="effectSelect" style="min-width:240px" onchange="renderEffectConflictHint()"></select>
         <button onclick="addSelectedEffect()">添加</button>
       </div>
@@ -725,7 +782,7 @@
       </div>
       <div id="scanSummary" style="margin-top:6px"></div>
       <div id="scanFilterRow" class="row-actions hidden" style="margin:6px 0">
-        <input id="scanFilterText" placeholder="过滤词条名" oninput="renderScanTable()" style="width:180px">
+        <input id="scanFilterText" placeholder="过滤词条名" oninput="renderScanTable()" style="width:180px" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <label style="flex-direction:row;align-items:center;gap:5px;color:var(--text)">
           <input id="scanStarOnly" type="checkbox" onchange="renderScanTable()" style="width:auto"> 仅星号
         </label>
@@ -779,7 +836,7 @@
       <div id="inferNames" role="listbox" aria-label="词条名称" hidden></div>
       <div id="inferNext"></div>
       <div class="row-actions infer-actions">
-        <label>最大洗练次数<input id="inferMax" inputmode="numeric" size="9" value="100"></label>
+        <label>最大洗练次数<input id="inferMax" inputmode="numeric" size="9" value="100" autocomplete="off"></label>
         <button class="primary" id="inferRun" type="submit">开始反推</button>
       </div>
     </fieldset>
@@ -877,8 +934,31 @@ function showMsg(text, kind = "info") {
   $("globalMsg").innerHTML = text ? `<div class="notice ${kind}">${esc(text)}</div>` : "";
 }
 
-function openInfoModal() { $("infoModal").classList.remove("hidden"); }
-function closeInfoModal() { $("infoModal").classList.add("hidden"); }
+let modalScrollY = 0;
+function syncModalLock() {
+  const shouldLock = $("inferModal").open || !$("infoModal").classList.contains("hidden");
+  const locked = document.body.classList.contains("modal-open");
+  if (shouldLock === locked) return;
+  if (shouldLock) {
+    modalScrollY = window.scrollY;
+    document.documentElement.classList.add("modal-open");
+    document.body.style.top = `-${modalScrollY}px`;
+    document.body.classList.add("modal-open");
+  } else {
+    document.documentElement.classList.remove("modal-open");
+    document.body.classList.remove("modal-open");
+    document.body.style.top = "";
+    window.scrollTo(0, modalScrollY);
+  }
+}
+function openInfoModal() {
+  $("infoModal").classList.remove("hidden");
+  syncModalLock();
+}
+function closeInfoModal() {
+  $("infoModal").classList.add("hidden");
+  syncModalLock();
+}
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInfoModal(); });
 
 let offline = true;
@@ -1121,6 +1201,15 @@ let inferNote = "";
 // One popup for all rounds. Reopening shows every option, typing filters it.
 const nameList = $("inferNames");
 const TOUCH_UI = globalThis.matchMedia?.("(pointer: coarse), (hover: none)").matches ?? false;
+if (TOUCH_UI) {
+  // Tapping an action button should dismiss a numeric/text keyboard so the
+  // resulting status or dialog is not hidden underneath it.
+  document.addEventListener("pointerdown", event => {
+    if (!event.target.closest("button")) return;
+    const active = document.activeElement;
+    if (active?.matches('input:not([inputmode="none"]), textarea')) active.blur();
+  }, {passive: true});
+}
 let nameInput = null;
 let activeName = -1;
 
@@ -1163,7 +1252,7 @@ function openNames(input, filter = "") {
   }
   const choices = input.name === "value" ? valueChoices(input, filter) :
     names.filter(name => name.includes(filter.trim()) || input.id === "fixedName" &&
-      name.replaceAll("的", "").includes(filter.trim().replaceAll("的", "")));
+      name.replace(/的/g, "").includes(filter.trim().replace(/的/g, "")));
   if (!choices.length || (filter && choices.length === 1 && choices[0] === filter)) return;
   nameList.dataset.filtered = filter ? "yes" : "no";
   nameInput = input;
@@ -1189,7 +1278,7 @@ function openNames(input, filter = "") {
     width: width + "px", left: left + "px",
     top: up ? "auto" : (bottom + 3) + "px",
     bottom: up ? (viewportHeight - top + 3) + "px" : "auto",
-    maxHeight: Math.min(248, Math.max(60, (up ? top : below) - 12)) + "px"
+    maxHeight: Math.min(TOUCH_UI ? 360 : 248, Math.max(60, (up ? top : below) - 12)) + "px"
   });
   nameList.hidden = false;
   nameList.scrollTop = 0;
@@ -1254,7 +1343,17 @@ function setupNames(root) {
 nameList.addEventListener("mousedown", e => e.preventDefault());
 nameList.addEventListener("click", e => chooseName(e.target.closest('[role="option"]')));
 $("inferModal").addEventListener("scroll", closeNames);
-$("inferModal").addEventListener("close", closeNames);
+$("inferModal").addEventListener("close", () => {
+  closeNames();
+  syncModalLock();
+});
+$("inferModal").addEventListener("cancel", closeNames);
+$("inferModal").addEventListener("click", event => {
+  if (event.target !== $("inferModal")) return;
+  const r = $("inferModal").getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)
+    $("inferModal").close();
+});
 window.addEventListener("resize", closeNames);
 let psMode = false;
 let paths = [], fixedStarts;
@@ -1276,10 +1375,13 @@ function refreshPlatform() {
   $("psTip").textContent = ready ? `种子 ${loadedSeed} · R${inferBase.rarity} · 首通后`
     : "需先载入首通后";
 }
-$("seedConfig").addEventListener("input", () => {
+const markConfigDirty = () => {
   configDirty = true;
   refreshPlatform();
-});
+};
+$("seedConfig").addEventListener("input", markConfigDirty);
+// Older Safari did not always emit input for <select>; change covers those pickers.
+$("seedConfig").addEventListener("change", markConfigDirty);
 function enteredGraceFromRows() {
   for (const row of [...$("inferRows").children].slice(1)) {
     const v = row.querySelector('[name="effect_name"]')?.value.trim();
@@ -1719,6 +1821,7 @@ function openInference() {
     showOrigins();
   }
   $("inferModal").showModal();
+  syncModalLock();
   if (!TOUCH_UI) $("inferRows").querySelector('[name="effect_name"]')?.focus();
 }
 

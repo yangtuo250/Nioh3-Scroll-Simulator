@@ -29,7 +29,7 @@
         if (info.success) {
           add("finish", "杰作点睛 R" + before.rarity + " → R" + s.rarity, after,
             "按首通后未换词条的底卷回放。点睛替换杰作，升 R5 时提升较低分位。");
-          paths.at(-1).start = start;
+          paths[paths.length - 1].start = start;
           break;
         }
         before = after;
@@ -48,12 +48,12 @@
     }
     if (s.rarity === 5 && s.revision > 1 && canShift(4)) {
       const old = previous(4, "no");
-      if (old.slots.length === 5 && old.slots.at(-1).is_grace) {
+      if (old.slots.length === 5 && old.slots[old.slots.length - 1].is_grace) {
         // Keep the predicted fill separate: an already painted R4 may differ.
         add("transfer", "合轴 R4 → R5", old.with({
           rarity: 5, flags: (old.flags & ~0x20000000) >>> 0, pity: 0
         }), "保留前 4 槽的 R4 分位、数值和原恩宠，在恩宠前补第 5 槽。升阶后可再添画。已添画 R4 底卷仍待实机核对。");
-        const path = paths.at(-1);
+        const path = paths[paths.length - 1];
         path.fill = e.replace_slot(path.base, 5, 0, [], false);
         if (preferredGraceMiss) {
           const slots = path.base.slots.slice();
@@ -72,7 +72,7 @@
       if (canShift(s.rarity)) {
         const initial = previous(s.rarity, loaded.masterpiece ?? (unfinished ? "yes" : "auto"));
         add("seed", "", initial, "");
-        paths.at(-1).start = initial;
+        paths[paths.length - 1].start = initial;
       }
       return paths;
     }
@@ -81,7 +81,7 @@
         unfinished ? "核对点睛已失败次数。每次失败都会改变杰作槽的隐藏值。" : "按顶部载入的状态反推。");
     if (!s.counter && !s.pity && !(s.flags & 0x30000000)) {
       const initial = previous(s.rarity, unfinished ? "yes" : "no");
-      if (initial.dedup_key() === s.dedup_key()) paths.at(-1).start = initial;
+      if (initial.dedup_key() === s.dedup_key()) paths[paths.length - 1].start = initial;
     }
     return paths;
   }

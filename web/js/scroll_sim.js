@@ -358,7 +358,7 @@
           if (!groups.has(key)) groups.set(key, {color_grade: eff.color_grade,
             display_value: display, raw_value: raw, candidates: []});
           const candidates = groups.get(key).candidates;
-          const last = candidates.at(-1);
+          const last = candidates[candidates.length - 1];
           if (last?.effect_id !== eff.id || last.roll !== roll) candidates.push({effect_id: eff.id, roll});
         };
         for (const roll of rolls) {
@@ -825,7 +825,7 @@
         else slots.push(slot);
       }
       while (residual_slots.length) {
-        const last = residual_slots.at(-1);
+        const last = residual_slots[residual_slots.length - 1];
         if ((last.effect_id && last.effect_id !== 0xffffffff) || last.roll || last.slot_flag) break;
         residual_slots.pop();
       }

@@ -871,12 +871,25 @@ const bubble = document.createElement("div");
 bubble.id = "helpBubble";
 bubble.role = "tooltip";
 let helpAnchor;
-function hideHelp() { helpAnchor = null; bubble.remove(); }
-function showHelp(icon) {
+let helpPinned = null;
+function hideHelp() {
+  if (helpAnchor) helpAnchor.setAttribute("aria-expanded", "false");
+  helpAnchor = null;
+  helpPinned = null;
+  bubble.remove();
+}
+function showHelp(icon, pin = false) {
+  if (helpAnchor && helpAnchor !== icon) helpAnchor.setAttribute("aria-expanded", "false");
   helpAnchor = icon;
+  if (pin) helpPinned = icon;
+  icon.setAttribute("aria-expanded", "true");
   bubble.textContent = icon.dataset.tip;
   (icon.closest("dialog") || document.body).append(bubble);
   positionHelp();
+}
+function toggleHelp(icon) {
+  if (helpPinned === icon && bubble.isConnected) hideHelp();
+  else showHelp(icon, true);
 }
 function positionHelp() {
   if (!helpAnchor) return;
@@ -893,11 +906,14 @@ function bindHelpTips(root = document) {
     icon.dataset.tipBound = "1";
     icon.setAttribute("aria-label", icon.dataset.tip);
     icon.setAttribute("role", "button");
-    icon.onmouseenter = icon.onfocus = () => showHelp(icon);
-    icon.onmouseleave = icon.onblur = hideHelp;
-    icon.onclick = e => { e.preventDefault(); showHelp(icon); };
+    icon.setAttribute("aria-expanded", "false");
+    icon.onmouseenter = () => { if (!helpPinned) showHelp(icon); };
+    icon.onmouseleave = () => { if (helpPinned !== icon) hideHelp(); };
+    icon.onfocus = () => { if (!helpPinned) showHelp(icon); };
+    icon.onblur = hideHelp;
+    icon.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleHelp(icon); };
     icon.onkeydown = e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showHelp(icon); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleHelp(icon); }
     };
   }
 }
